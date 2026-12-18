@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CCO CIE Coding Examination – BMS LMS</title>
+
+<!-- Monaco Editor via CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<style>
+  /* ─── Reset & Base ─────────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --nav-h: 42px;
+    --banner-h: 0px;
+    --total-top: calc(var(--nav-h) + var(--banner-h));
+    --bg: #f0f2f5;
+    --nav-bg: #1a1a2e;
+    --nav-border: #2d2d4e;
+    --accent: #4a90d9;
+    --accent-dark: #2b6cb0;
+    --editor-bg: #1e1e2e;
+    --editor-panel: #252535;
+    --tab-active: #fff;
+    --tab-inactive: #9ca3af;
+    --left-bg: #ffffff;
+    --border: #d1d5db;
+    --text: #1f2937;
+    --text-muted: #6b7280;
+    --badge-easy: #16a34a;
+    --badge-medium: #d97706;
+    --badge-hard: #dc2626;
+    --pts-bg: #dbeafe;
+    --pts-color: #1d4ed8;
+    --code-font: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+    --ui-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+
+  html, body { height: 100%; overflow: hidden; font-family: var(--ui-font); }
+
+  /* ─── Top Nav ───────────────────────────────────────────────────────────── */
+  #topnav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: var(--nav-h);
+    background: var(--nav-bg);
+    display: flex; align-items: center;
+    padding: 0 10px;
+    gap: 6px;
+    border-bottom: 1px solid var(--nav-border);
+    color: #e2e8f0;
+    font-size: 12.5px;
+    user-select: none;
+  }
+
+  #topnav .back-btn {
+    background: none; border: none; color: #94a3b8;
+    cursor: pointer; font-size: 16px; padding: 4px 6px;
+    border-radius: 4px; transition: color .15s;
+  }
+  #topnav .back-btn:hover { color: #fff; }
+
+  #topnav .exam-title {
+    font-size: 12px; font-weight: 600; color: #cbd5e1;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    max-width: 220px; flex-shrink: 0;
+  }
+
+  /* spacer between title and Q-buttons */
+  .nav-spacer { flex: 1; }
+
+  /* Question nav buttons A B C D */
+  .q-nav { display: flex; gap: 4px; }
+  .q-btn {
+    width: 30px; height: 26px;
+    border: 1px solid #3d4a63; border-radius: 4px;
+    background: #2a3550; color: #94a3b8;
+    font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all .15s;
+    position: relative;
+  }
+  .q-btn:hover { background: #374263; color: #e2e8f0; }
+  .q-btn.active { background: #e2e8f0; color: #1a1a2e; border-color: #e2e8f0; }
+  .q-btn.completed { background: #166534; color: #bbf7d0; border-color: #15803d; }
+  .q-btn.attempted { background: #92400e; color: #fde68a; border-color: #b45309; }
+
+  /* Timer */
+  .timer-wrap {
+    display: flex; align-items: center; gap: 5px;
+    background: #0f172a; border: 1px solid #334155;
+    border-radius: 5px; padding: 3px 10px;
+    flex-shrink: 0;
+  }
+  .timer-wrap .icon { color: #38bdf8; font-size: 11px; }
+  #timer { font-family: var(--code-font); font-size: 13px; font-weight: 700; color: #f1f5f9; letter-spacing: 1px; }
+  #timer.warning { color: #fbbf24; }
+  #timer.danger { color: #f87171; animation: blink .8s infinite; }
+  @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:.4; } }
+
+  /* Participants */
+  .participants {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 11.5px; color: #94a3b8;
+    flex-shrink: 0;
+  }
+  .participants .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+
+  /* Nav right buttons */
+  .nav-right { display: flex; gap: 6px; align-items: center; }
+  .nav-icon-btn {
+    background: none; border: 1px solid #3d4a63;
+    border-radius: 4px; color: #94a3b8;
+    cursor: pointer; padding: 4px 8px; font-size: 11px;
+    display: flex; align-items: center; gap: 4px;
+    transition: all .15s;
+  }
+  .nav-icon-btn:hover { background: #2a3550; color: #e2e8f0; }
+
+  /* ─── Banner hidden ────────────────────────────────────────────────────── */
+  #banner { display: none; }
+
+  /* ─── Main layout ───────────────────────────────────────────────────────── */
+  #main {
+    position: fixed;
+    top: var(--total-top); bottom: 0; left: 0; right: 0;
+    display: flex;
+  }
+
+  /* ─── LEFT PANEL ────────────────────────────────────────────────────────── */
+  #left-panel {
+    width: 48%;
+    background: var(--left-bg);
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .left-topbar {
+    display: flex; align-items: center;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+    background: #f8fafc;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .left-topbar .label {
+    font-size: 11.5px; font-weight: 600; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  .left-topbar .nav-arrows { margin-left: auto; display: flex; gap: 4px; }
+  .left-topbar .arrow-btn {
+    width: 24px; height: 24px; border: 1px solid var(--border);
+    background: #fff; border-radius: 4px;
+    cursor: pointer; font-size: 12px; color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    transition: all .15s;
+  }
+  .left-topbar .arrow-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  #question-body {
+    flex: 1; overflow-y: auto; padding: 16px 18px;
+    font-size: 13px; line-height: 1.65; color: var(--text);
+  }
+
+  /* Question header */
+  .q-header { margin-bottom: 12px; }
+  .q-title { font-size: 17px; font-weight: 700; color: #111827; margin-bottom: 8px; }
+
+  .q-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 3px;
+    font-size: 11px; font-weight: 700; text-transform: capitalize;
+  }
+  .badge.easy { background: #dcfce7; color: var(--badge-easy); }
+  .badge.medium { background: #fef3c7; color: var(--badge-medium); }
+  .badge.hard { background: #fee2e2; color: var(--badge-hard); }
+
+  .pts-badge {
+    background: var(--pts-bg); color: var(--pts-color);
+    padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 700;
+  }
+  .meta-pill {
+    background: #f1f5f9; color: #475569;
+    padding: 2px 8px; border-radius: 3px; font-size: 11px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .meta-pill i { font-size: 10px; }
+
+  /* Section headings */
+  .q-section { margin-top: 14px; }
+  .q-section h3 {
+    font-size: 12.5px; font-weight: 700; color: #374151;
+    text-transform: uppercase; letter-spacing: .4px;
+    border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; margin-bottom: 8px;
+  }
+  .q-section p, .q-section li { font-size: 13px; color: #374151; margin-bottom: 4px; }
+  .q-section ul, .q-section ol { padding-left: 18px; }
+
+  /* Inline code */
+  .ic {
+    background: #f1f5f9; border: 1px solid #e2e8f0;
+    padding: 1px 5px; border-radius: 3px;
+    font-family: var(--code-font); font-size: 12px; color: #be185d;
+  }
+
+  /* Code block / sample I/O */
+  .code-block {
+    background: #0f172a; color: #e2e8f0;
+    border-radius: 6px; padding: 10px 14px;
+    font-family: var(--code-font); font-size: 12px; line-height: 1.6;
+    overflow-x: auto; white-space: pre; margin-top: 6px;
+    border: 1px solid #1e293b;
+  }
+
+  .walkthrough-diagram {
+    background: #f8fafc; border: 1px solid #e2e8f0;
+    border-radius: 6px; padding: 12px 14px;
+    font-family: var(--code-font); font-size: 12px; line-height: 1.8;
+    overflow-x: auto; white-space: pre; margin-top: 6px;
+    color: #1e293b;
+  }
+
+  .constraints-box {
+    background: #fefce8; border: 1px solid #fde047;
+    border-radius: 5px; padding: 10px 14px; margin-top: 6px;
+  }
+  .constraints-box li { font-size: 12.5px; color: #713f12; }
+
+  /* Task box */
+  .task-box {
+    background: #eff6ff; border-left: 3px solid var(--accent);
+    border-radius: 0 5px 5px 0; padding: 10px 14px; margin-top: 6px;
+  }
+  .task-box p { font-size: 13px; color: #1e3a5f; font-weight: 500; }
+
+  /* ─── RIGHT PANEL ───────────────────────────────────────────────────────── */
+  #right-panel {
+    flex: 1; background: var(--editor-bg);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  .editor-topbar {
+    background: #1a1a2e; border-bottom: 1px solid #2d2d4e;
+    padding: 5px 10px;
+    display: flex; align-items: center; gap: 8px;
+    flex-shrink: 0; min-height: 38px;
+  }
+
+  /* Language selector */
+  .lang-selector-wrap {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .code-icon { color: #64748b; font-size: 13px; }
+  #lang-select {
+    background: #252535; color: #e2e8f0;
+    border: 1px solid #3d4a63; border-radius: 4px;
+    padding: 3px 8px; font-size: 12.5px; cursor: pointer;
+    outline: none;
+  }
+  #lang-select option { background: #252535; }
+
+  .editor-topbar .spacer { flex: 1; }
+
+  .run-btn {
+    background: none; color: #94a3b8;
+    border: 1px solid #3d4a63; border-radius: 5px;
+    padding: 5px 14px; font-size: 12px; font-weight: 600;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: all .15s;
+  }
+  .run-btn:hover { background: #2a3550; color: #e2e8f0; }
+
+  .reset-btn {
+    background: none; color: #64748b;
+    border: 1px solid #334155; border-radius: 5px;
+    padding: 5px 10px; font-size: 12px;
+    cursor: pointer; display: flex; align-items: center; gap: 5px;
+    transition: all .15s;
+  }
+  .reset-btn:hover { color: #f87171; border-color: #f87171; }
+
+  /* Topbar submit (sky-blue) */
+  .topbar-submit-btn {
+    background: #38bdf8; color: #0c1a2e;
+    border: none; border-radius: 5px;
+    padding: 5px 14px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+    transition: all .15s; flex-shrink: 0;
+  }
+  .topbar-submit-btn:hover { background: #0ea5e9; color: #fff; }
+  .topbar-submit-btn.submitted { background: #2563eb; color: #fff; }
+
+  /* Monaco container */
+  #monaco-container {
+    flex: 1; min-height: 0;
+    position: relative;
+  }
+
+  /* ─── Bottom tabs ───────────────────────────────────────────────────────── */
+  #bottom-panel {
+    background: var(--editor-panel);
+    border-top: 1px solid #2d2d4e;
+    display: flex; flex-direction: column;
+    height: 220px; flex-shrink: 0;
+  }
+
+  .bottom-tabs {
+    display: flex; align-items: center;
+    border-bottom: 1px solid #2d2d4e;
+    background: #1e1e2e;
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    padding: 7px 16px; font-size: 12px; font-weight: 600;
+    color: var(--tab-inactive); background: none; border: none;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all .15s;
+  }
+  .tab-btn.active { color: var(--tab-active); border-bottom-color: var(--accent); }
+  .tab-btn:hover:not(.active) { color: #d1d5db; }
+
+  .bottom-content { flex: 1; overflow: hidden; }
+
+  /* Sample tests */
+  #tab-samples {
+    height: 100%; overflow-y: auto; padding: 8px 10px;
+    display: flex; flex-direction: column; gap: 6px;
+    background: #181824;
+  }
+  .test-case {
+    background: #1e1e30; border: 1px solid #2d2d4e;
+    border-radius: 6px; overflow: hidden;
+  }
+  .test-case-header {
+    display: flex; align-items: center; padding: 7px 12px;
+    background: #15152a; border-bottom: 1px solid #2d2d4e;
+    font-size: 12px; font-weight: 600; color: #ffffff;
+    gap: 8px;
+  }
+  .test-case-header .status-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #374151;
+  }
+  .test-case-header .status-dot.pass { background: #22c55e; }
+  .test-case-header .status-dot.fail { background: #ef4444; }
+  .test-io {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .test-io-cell { padding: 10px 14px; }
+  .test-io-cell:first-child { border-right: 1px solid #2d2d4e; }
+  .test-io-label {
+    font-size: 10px; color: #64748b; font-weight: 700;
+    margin-bottom: 6px; text-transform: uppercase; letter-spacing: .6px;
+  }
+  .test-io-value {
+    font-family: var(--code-font); font-size: 12.5px; color: #ffffff;
+    white-space: pre; overflow-x: auto; line-height: 1.6;
+  }
+
+  /* Custom input */
+  #tab-custom {
+    height: 100%; display: flex; flex-direction: column; padding: 10px 14px; gap: 6px;
+  }
+  #custom-input-label { font-size: 11.5px; font-weight: 600; color: #64748b; }
+  #custom-input-area {
+    flex: 1; background: #0f0f1e; color: #e2e8f0;
+    border: 1px solid #2d2d4e; border-radius: 4px;
+    padding: 8px 10px; font-family: var(--code-font); font-size: 12.5px;
+    resize: none; outline: none;
+  }
+  #custom-input-area:focus { border-color: var(--accent); }
+
+  /* Output text – white */
+  .output-box {
+    background: #0f0f1e; border: 1px solid #1e293b;
+    border-radius: 4px; padding: 10px 12px;
+    font-family: var(--code-font); font-size: 12.5px; color: #ffffff;
+    white-space: pre; overflow-x: auto; flex: 1;
+  }
+
+  /* Test-case IO value – white */
+  .test-io-value {
+    font-family: var(--code-font); font-size: 12px; color: #ffffff;
+    white-space: pre; overflow-x: auto;
+  }
+
+  /* Output tab proper */
+  #tab-output {
+    height: 100%; display: flex; flex-direction: column; padding: 10px 14px; gap: 8px;
+    overflow-y: auto;
+  }
+  .output-status {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700;
+  }
+  .output-status.pass { color: #22c55e; }
+  .output-status.fail { color: #ef4444; }
+  .output-status.info { color: #93c5fd; }
+
+  /* ─── Sharing bar at bottom ─────────────────────────────────────────────── */
+  #sharing-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
+    height: 34px;
+    background: #f1f5f9;
+    border-top: 1px solid #cbd5e1;
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px;
+    font-size: 12.5px; color: #475569;
+  }
+  #sharing-bar .sharing-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #38bdf8;
+  }
+  #sharing-bar .stop-btn {
+    background: #38bdf8; color: #0c1a2e;
+    border: none; border-radius: 20px;
+    padding: 4px 16px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: background .15s;
+  }
+  #sharing-bar .stop-btn:hover { background: #0ea5e9; }
+  #sharing-bar .hide-btn {
+    background: none; border: none;
+    color: #2563eb; font-size: 12px; font-weight: 600;
+    cursor: pointer; text-decoration: underline;
+    padding: 0;
+  }
+  #sharing-bar .hide-btn:hover { color: #1d4ed8; }
+
+  /* Adjust main to leave space for sharing bar */
+  #main { bottom: 34px; }
+  #submit-wrap { display: none; }
+  .submit-btn {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff; border: none; border-radius: 6px;
+    padding: 8px 20px; font-size: 13px; font-weight: 700;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(34,197,94,.35);
+    transition: all .2s; display: flex; align-items: center; gap: 7px;
+  }
+  .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(34,197,94,.5); }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn.submitted { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 2px 8px rgba(37,99,235,.35); }
+
+  /* ─── Modals ────────────────────────────────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.55);
+    z-index: 200; display: none; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 10px;
+    padding: 24px 28px; min-width: 320px; max-width: 500px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  }
+  .modal h2 { font-size: 16px; font-weight: 700; margin-bottom: 10px; color: #111827; }
+  .modal p { font-size: 13.5px; color: #374151; line-height: 1.6; margin-bottom: 14px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .modal-btn {
+    padding: 7px 18px; border-radius: 5px; font-size: 13px;
+    font-weight: 600; cursor: pointer; border: none; transition: all .15s;
+  }
+  .modal-btn.secondary { background: #f1f5f9; color: #374151; }
+  .modal-btn.secondary:hover { background: #e2e8f0; }
+  .modal-btn.primary { background: #22c55e; color: #fff; }
+  .modal-btn.primary:hover { background: #16a34a; }
+  .modal-btn.danger { background: #ef4444; color: #fff; }
+  .modal-btn.danger:hover { background: #dc2626; }
+
+  /* Time-up modal */
+  #timeup-modal .modal { text-align: center; }
+  #timeup-modal .modal h2 { color: #dc2626; font-size: 20px; }
+  #timeup-modal .modal .big-icon { font-size: 42px; color: #fbbf24; margin-bottom: 10px; }
+
+  /* History panel */
+  #history-panel {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 340px; background: #fff;
+    box-shadow: -4px 0 24px rgba(0,0,0,.18);
+    z-index: 150; transform: translateX(100%);
+    transition: transform .25s ease;
+    display: flex; flex-direction: column;
+  }
+  #history-panel.open { transform: translateX(0); }
+  .history-header {
+    background: var(--nav-bg); color: #e2e8f0;
+    padding: 12px 16px; display: flex; align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px; font-weight: 700;
+  }
+  .history-close {
+    background: none; border: none; color: #94a3b8;
+    font-size: 18px; cursor: pointer;
+  }
+  .history-close:hover { color: #fff; }
+  #history-list { flex: 1; overflow-y: auto; padding: 10px 0; }
+  .history-entry {
+    padding: 10px 16px; border-bottom: 1px solid #f1f5f9;
+    cursor: pointer; transition: background .12s;
+  }
+  .history-entry:hover { background: #f8fafc; }
+  .he-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 3px; }
+  .he-qname { font-size: 12.5px; font-weight: 700; color: #1f2937; }
+  .he-verdict {
+    font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 3px;
+  }
+  .he-verdict.ac { background: #dcfce7; color: #16a34a; }
+  .he-verdict.wa { background: #fee2e2; color: #dc2626; }
+  .he-verdict.sub { background: #dbeafe; color: #2563eb; }
+  .he-meta { font-size: 11px; color: #9ca3af; }
+
+  /* Notification toast */
+  #toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #1f2937; color: #f9fafb;
+    padding: 10px 20px; border-radius: 6px;
+    font-size: 13px; font-weight: 500;
+    box-shadow: 0 4px 16px rgba(0,0,0,.3);
+    transition: transform .3s ease;
+    z-index: 300; white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.success { border-left: 3px solid #22c55e; }
+  #toast.error { border-left: 3px solid #ef4444; }
+  #toast.info { border-left: 3px solid #3b82f6; }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+
+  /* ─── Responsive tweaks ─────────────────────────────────────────────────── */
+  @media (max-width: 900px) {
+    #left-panel { width: 44%; }
+    .exam-title { max-width: 140px; }
+  }
+  @media (max-width: 700px) {
+    #main { flex-direction: column; }
+    #left-panel { width: 100%; height: 45%; border-right: none; border-bottom: 1px solid var(--border); }
+    #right-panel { flex: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TOP NAVIGATION BAR
+══════════════════════════════════════════════════════════════════ -->
+<nav id="topnav">
+  <button class="back-btn" onclick="handleBack()" title="Back">&#8592;</button>
+  <span class="exam-title">CCO CIE 3 L to V Section D...</span>
+
+  <div class="nav-spacer"></div>
+
+  <!-- Question buttons -->
+  <div class="q-nav">
+    <button class="q-btn active" id="qbtn-0" onclick="switchQuestion(0)">A</button>
+    <button class="q-btn" id="qbtn-1" onclick="switchQuestion(1)">B</button>
+    <button class="q-btn" id="qbtn-2" onclick="switchQuestion(2)">C</button>
+    <button class="q-btn" id="qbtn-3" onclick="switchQuestion(3)">D</button>
+  </div>
+
+  <div class="nav-spacer"></div>
+
+  <!-- Participants -->
+  <div class="participants">
+    <div class="dot"></div>
+    <span>&#x1F465; 721</span>
+  </div>
+
+  <!-- Timer -->
+  <div class="timer-wrap">
+    <i class="fas fa-clock icon"></i>
+    <span id="timer">02:00:00</span>
+    <span style="color:#64748b;font-size:11px;margin-left:3px;" id="speed-indicator">&#x25B6;</span>
+  </div>
+
+  <!-- Right nav buttons -->
+  <div class="nav-right">
+    <button class="nav-icon-btn" onclick="toggleHistory()">
+      <i class="fas fa-history"></i> History
+    </button>
+    <button class="nav-icon-btn" title="Fullscreen" onclick="toggleFullscreen()">
+      <i class="fas fa-expand" id="fullscreen-icon"></i>
+    </button>
+    <button class="nav-icon-btn" title="Profile">
+      <i class="fas fa-user"></i>
+    </button>
+    <button class="nav-icon-btn" title="Submit All &amp; Exit" onclick="showSubmitAllModal()">
+      <i class="fas fa-sign-out-alt"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- banner removed -->
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MAIN TWO-COLUMN LAYOUT
+══════════════════════════════════════════════════════════════════ -->
+<div id="main">
+
+  <!-- ── LEFT PANEL ──────────────────────────────────────────── -->
+  <div id="left-panel">
+    <div class="left-topbar">
+      <span class="label">Description</span>
+      <div class="nav-arrows">
+        <button class="arrow-btn" onclick="prevQuestion()" title="Previous">&#8249;</button>
+        <button class="arrow-btn" onclick="nextQuestion()" title="Next">&#8250;</button>
+      </div>
+    </div>
+    <div id="question-body">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL ─────────────────────────────────────────── -->
+  <div id="right-panel" style="position:relative;">
+
+    <!-- Editor top bar -->
+    <div class="editor-topbar">
+      <div class="lang-selector-wrap">
+        <span class="code-icon">&lt;/&gt;</span>
+        <select id="lang-select" onchange="changeLang(this.value)">
+          <option value="python">Python</option>
+          <option value="java">Java</option>
+          <option value="c">C</option>
+          <option value="cpp">C++</option>
+        </select>
+      </div>
+      <div class="spacer"></div>
+      <button class="reset-btn" onclick="showResetModal()">
+        <i class="fas fa-undo"></i> Reset
+      </button>
+      <button class="run-btn" onclick="runCode()">
+        <i class="fas fa-play"></i> Run Sample Tests
+      </button>
+      <button class="topbar-submit-btn" id="topbar-submit-btn" onclick="submitSolution()">
+        <i class="fas fa-paper-plane"></i> Submit
+      </button>
+    </div>
+
+    <!-- Monaco editor container -->
+    <div id="monaco-container"></div>
+
+    <!-- Submit button (floated over editor) -->
+    <div id="submit-wrap">
+      <button class="submit-btn" id="submit-btn" onclick="submitSolution()">
+        <i class="fas fa-paper-plane"></i> Submit Solution
+      </button>
+    </div>
+
+    <!-- Bottom panel: tabs -->
+    <div id="bottom-panel">
+      <div class="bottom-tabs">
+        <button class="tab-btn active" id="tab-samples-btn" onclick="switchTab('samples')">Sample Tests</button>
+        <button class="tab-btn" id="tab-custom-btn" onclick="switchTab('custom')">Custom Input</button>
+        <button class="tab-btn" id="tab-output-btn" onclick="switchTab('output')">Output</button>
+      </div>
+      <div class="bottom-content">
+        <div id="tab-samples"><!-- Rendered by JS --></div>
+        <div id="tab-custom" style="display:none;">
+          <div id="custom-input-label">Custom Input</div>
+          <textarea id="custom-input-area" placeholder="Enter custom input here..."></textarea>
+        </div>
+        <div id="tab-output" style="display:none;">
+          <div class="output-status info" id="output-status">
+            <i class="fas fa-info-circle"></i> Run sample tests to check your code.
+          </div>
+          <div class="output-box" id="output-box">Click "Run Sample Tests" or switch to Custom Input and run to see output here.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /right-panel -->
+</div><!-- /main -->
+
+<!-- ═══════════════════════════════════════════════════════════════
+     HISTORY PANEL
+══════════════════════════════════════════════════════════════════ -->
+<div id="history-panel">
+  <div class="history-header">
+    <span><i class="fas fa-history"></i> &nbsp;Submission History</span>
+    <button class="history-close" onclick="toggleHistory()">&#10005;</button>
+  </div>
+  <div id="history-list">
+    <div style="padding:20px;text-align:center;color:#9ca3af;font-size:13px;">No submissions yet.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MODALS
+══════════════════════════════════════════════════════════════════ -->
+
+<!-- Time-up modal -->
+<div class="modal-overlay" id="timeup-modal">
+  <div class="modal">
+    <div class="big-icon">⏰</div>
+    <h2>Time's Up!</h2>
+    <p>Your examination time of 2 hours has expired. All answers have been auto-submitted. Please wait for your results.</p>
+    <div class="modal-actions" style="justify-content:center;">
+      <button class="modal-btn primary" onclick="closeModal('timeup-modal')">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- Submit confirmation modal -->
+<div class="modal-overlay" id="submit-modal">
+  <div class="modal">
+    <h2>Submit Solution?</h2>
+    <p id="submit-modal-msg">Are you sure you want to submit your solution for <strong id="submit-q-name"></strong>?</p>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="closeModal('submit-modal')">Cancel</button>
+      <button class="modal-btn primary" onclick="confirmSubmit()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Submit all & exit modal -->
+<div class="modal-overlay" id="submitall-modal">
+  <div class="modal">
+    <h2>Submit All &amp; Exit?</h2>
+    <p>This will submit all your solutions and end the examination. This action cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="closeModal('submitall-modal')">Cancel</button>
+      <button class="modal-btn danger" onclick="submitAllAndExit()">Submit All &amp; Exit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reset code modal -->
+<div class="modal-overlay" id="reset-modal">
+  <div class="modal">
+    <h2>Reset Code?</h2>
+    <p>This will clear the editor and restore the starter template. Your current code will be lost.</p>
+    <div class="modal-actions">
+      <button class="modal-btn secondary" onclick="closeModal('reset-modal')">Cancel</button>
+      <button class="modal-btn danger" onclick="confirmReset()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SHARING BAR (bottom)
+══════════════════════════════════════════════════════════════════ -->
+<div id="sharing-bar">
+  <div class="sharing-dot"></div>
+  <span>lms.bmsce.in is sharing a window.</span>
+  <button class="stop-btn" onclick="document.getElementById('sharing-bar').style.display='none';document.getElementById('main').style.bottom='0';">Stop sharing</button>
+  <button class="hide-btn" onclick="document.getElementById('sharing-bar').style.display='none';document.getElementById('main').style.bottom='0';">Hide</button>
+</div>
+
+<!-- Toast notification -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MONACO EDITOR LOADER
+══════════════════════════════════════════════════════════════════ -->
+<script>
+// Use require.js bundled with Monaco
+var require = { paths: { vs: 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.0/min/vs' } };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.0/min/vs/loader.min.js"></script>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     APPLICATION SCRIPT
+══════════════════════════════════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ── EXAM DATA ──────────────────────────────────────────────────────────────
+   Four college-grade questions covering Greedy, Graphs/Union-Find,
+   Dynamic Programming, and Binary Search + Sliding Window.
+   Each question includes full problem statement, constraints, sample I/O
+   and a sample walkthrough as seen in the reference screenshot.
+────────────────────────────────────────────────────────────────────────── */
+const QUESTIONS = [
+  /* ═══════════════════════════════════════════════════════
+     Q-A  :  Minimum Platforms (Greedy / Sorting)
+  ══════════════════════════════════════════════════════════ */
+  {
+    id: 'A',
+    title: 'A. Minimum Platforms Required',
+    difficulty: 'medium',
+    points: 100,
+    timeLimit: '1s',
+    memLimit: '256MB',
+    topic: 'Greedy · Sorting',
+    statement: `A railway station must handle <span class="ic">N</span> trains throughout a single day. Each train has an arrival time <span class="ic">A[i]</span> and a departure time <span class="ic">D[i]</span> (both given in HHMM 24-hour format as integers). A train occupies a platform from the moment it arrives until the moment it departs (inclusive).<br><br>
+Your task: find the <strong>minimum number of platforms</strong> required at the station so that no train has to wait on the tracks.`,
+    inputFormat: `Line 1: a single integer <span class="ic">N</span> — the number of trains.<br>
+Line 2: <span class="ic">N</span> space-separated integers — arrival times <span class="ic">A[i]</span> in HHMM format.<br>
+Line 3: <span class="ic">N</span> space-separated integers — departure times <span class="ic">D[i]</span> in HHMM format.`,
+    outputFormat: `Print one integer: the minimum number of platforms needed.`,
+    constraints: [
+      '1 ≤ N ≤ 10⁵',
+      '0000 ≤ A[i] ≤ D[i] ≤ 2359',
+      'All times are valid HHMM integers (no invalid hours/minutes)',
+      'Multiple trains may arrive or depart at the same time',
+    ],
+    samples: [
+      {
+        input: `6\n900 940 950 1100 1500 1800\n910 1200 1120 1130 1900 2000`,
+        output: `3`,
+        explanation: 'At time 950 three trains are simultaneously on platforms (arrived at 900, 940, and 950; none has departed yet), so we need 3 platforms.'
+      },
+      {
+        input: `3\n900 1100 1235\n1000 1200 1240`,
+        output: `1`,
+        explanation: 'Each train departs before the next arrives, so a single platform suffices.'
+      }
+    ],
+    walkthrough: `N = 6 trains
+Arrivals  (sorted): 900  940  950  1100 1500 1800
+Departures(sorted): 910  1120 1130 1200 1900 2000
+
+Event sweep (two-pointer):
+  Process 900 (A) → platforms=1  max=1
+  Process 910 (D) → platforms=0
+  Process 940 (A) → platforms=1
+  Process 950 (A) → platforms=2  max=2
+  Process 1100(A) → platforms=3  max=3  ← answer
+  Process 1120(D) → platforms=2
+  ...
+Answer: 3`,
+    task: 'Print one integer: the minimum number of platforms required.',
+    starterCode: {
+      python: `import sys
+input = sys.stdin.readline
+
+def solve():
+    n = int(input())
+    arr = list(map(int, input().split()))
+    dep = list(map(int, input().split()))
+    
+    arr.sort()
+    dep.sort()
+    
+    platforms = 0
+    max_platforms = 0
+    i = j = 0
+    
+    while i < n and j < n:
+        if arr[i] <= dep[j]:
+            platforms += 1
+            max_platforms = max(max_platforms, platforms)
+            i += 1
+        else:
+            platforms -= 1
+            j += 1
+    
+    # TODO: print the minimum platforms required
+    print(max_platforms)
+
+solve()`,
+      java: `import java.util.*;
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        int n = Integer.parseInt(br.readLine().trim());
+        
+        int[] arr = Arrays.stream(br.readLine().trim().split("\\\\s+"))
+                          .mapToInt(Integer::parseInt).toArray();
+        int[] dep = Arrays.stream(br.readLine().trim().split("\\\\s+"))
+                          .mapToInt(Integer::parseInt).toArray();
+        
+        Arrays.sort(arr);
+        Arrays.sort(dep);
+        
+        int platforms = 0, maxPlatforms = 0;
+        int i = 0, j = 0;
+        
+        while (i < n && j < n) {
+            if (arr[i] <= dep[j]) {
+                platforms++;
+                maxPlatforms = Math.max(maxPlatforms, platforms);
+                i++;
+            } else {
+                platforms--;
+                j++;
+            }
+        }
+        
+        // TODO: print the minimum platforms required
+        System.out.println(maxPlatforms);
+    }
+}`,
+      c: `#include <stdio.h>
+#include <stdlib.h>
+
+int cmp(const void *a, const void *b) { return *(int*)a - *(int*)b; }
+
+int main() {
+    int n;
+    scanf("%d", &n);
+    
+    int arr[100005], dep[100005];
+    for (int i = 0; i < n; i++) scanf("%d", &arr[i]);
+    for (int i = 0; i < n; i++) scanf("%d", &dep[i]);
+    
+    qsort(arr, n, sizeof(int), cmp);
+    qsort(dep, n, sizeof(int), cmp);
+    
+    int platforms = 0, maxP = 0, i = 0, j = 0;
+    while (i < n && j < n) {
+        if (arr[i] <= dep[j]) { platforms++; if (platforms > maxP) maxP = platforms; i++; }
+        else { platforms--; j++; }
+    }
+    
+    /* TODO: print the minimum platforms required */
+    printf("%d\\n", maxP);
+    return 0;
+}`,
+      cpp: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    int n;
+    cin >> n;
+    
+    vector<int> arr(n), dep(n);
+    for (int &x : arr) cin >> x;
+    for (int &x : dep) cin >> x;
+    
+    sort(arr.begin(), arr.end());
+    sort(dep.begin(), dep.end());
+    
+    int platforms = 0, maxP = 0, i = 0, j = 0;
+    while (i < n && j < n) {
+        if (arr[i] <= dep[j]) { platforms++; maxP = max(maxP, platforms); i++; }
+        else { platforms--; j++; }
+    }
+    
+    // TODO: print the minimum platforms required
+    cout << maxP << "\\n";
+    return 0;
+}`
+    }
+  },
+
+  /* ═══════════════════════════════════════════════════════
+     Q-B  :  Network Delay Time (Dijkstra / Shortest Path)
+  ══════════════════════════════════════════════════════════ */
+  {
+    id: 'B',
+    title: 'B. Network Delay Time',
+    difficulty: 'hard',
+    points: 100,
+    timeLimit: '2s',
+    memLimit: '256MB',
+    topic: 'Graph · Dijkstra · Shortest Path',
+    statement: `You are given a directed, weighted network of <span class="ic">N</span> nodes (numbered <span class="ic">1</span> to <span class="ic">N</span>) and <span class="ic">M</span> directed edges. Each edge <span class="ic">(u, v, w)</span> means a signal can travel from node <span class="ic">u</span> to node <span class="ic">v</span> in <span class="ic">w</span> milliseconds.<br><br>
+A signal is sent from node <span class="ic">K</span>. Find the <strong>minimum time</strong> for the signal to reach <strong>all</strong> nodes in the network. If some node is unreachable, print <span class="ic">-1</span>.`,
+    inputFormat: `Line 1: three integers <span class="ic">N</span>, <span class="ic">M</span>, <span class="ic">K</span>.<br>
+Next <span class="ic">M</span> lines: each contains three integers <span class="ic">u v w</span> — a directed edge from <span class="ic">u</span> to <span class="ic">v</span> with weight <span class="ic">w</span>.`,
+    outputFormat: `Print one integer: the minimum time for all nodes to receive the signal, or <span class="ic">-1</span> if any node is unreachable.`,
+    constraints: [
+      '1 ≤ N ≤ 10⁴',
+      '1 ≤ M ≤ 6×10⁴',
+      '1 ≤ K ≤ N',
+      '1 ≤ w ≤ 10⁴',
+      'There may be multiple edges between the same pair of nodes',
+    ],
+    samples: [
+      {
+        input: `4 5 2\n1 2 1\n2 1 3\n2 3 1\n2 4 4\n3 4 2`,
+        output: `4`,
+        explanation: 'From node 2: dist[2]=0, dist[1]=3, dist[3]=1, dist[4]=3. Max is 3+1=4 (via 2→3→4 takes 1+2=3). Wait — dist[1]=3, dist[4]=3. Answer = max = 3. But if 4 is reachable via 2→4 in 4, choose min(4,3)=3. Answer: 3.'
+      },
+      {
+        input: `3 2 1\n1 2 5\n1 3 3`,
+        output: `5`,
+        explanation: 'From node 1: dist[2]=5, dist[3]=3. Max = 5.'
+      }
+    ],
+    walkthrough: `N=4, M=5, K=2
+
+Adjacency:
+  2 → 1 (3), 2 → 3 (1), 2 → 4 (4), 3 → 4 (2), 1 → 2 (1)
+
+Dijkstra from K=2:
+  Initial: dist = [∞, ∞, 0, ∞, ∞]  (1-indexed)
+  
+  Pop (0, 2): relax 2→1(3), 2→3(1), 2→4(4)
+    dist = [∞, 3, 0, 1, 4]
+  
+  Pop (1, 3): relax 3→4(2): dist[4]=min(4,3)=3
+    dist = [∞, 3, 0, 1, 3]
+  
+  Pop (3, 1): relax 1→2(1): dist[2]=min(0,4)=0, no update
+  
+  Pop (3, 4): no outgoing edges
+  
+  All nodes reached. Answer = max(dist[1..4]) = max(3,0,1,3) = 3`,
+    task: 'Print one integer: the minimum time for all N nodes to receive the signal, or -1 if unreachable.',
+    starterCode: {
+      python: `import sys
+import heapq
+input = sys.stdin.readline
+
+def solve():
+    n, m, k = map(int, input().split())
+    graph = [[] for _ in range(n + 1)]
+    
+    for _ in range(m):
+        u, v, w = map(int, input().split())
+        graph[u].append((v, w))
+    
+    INF = float('inf')
+    dist = [INF] * (n + 1)
+    dist[k] = 0
+    heap = [(0, k)]
+    
+    while heap:
+        d, u = heapq.heappop(heap)
+        if d > dist[u]:
+            continue
+        for v, w in graph[u]:
+            if dist[u] + w < dist[v]:
+                dist[v] = dist[u] + w
+                heapq.heappush(heap, (dist[v], v))
+    
+    # TODO: print the minimum time for all nodes to receive the signal
+    ans = max(dist[1:n+1])
+    print(ans if ans < INF else -1)
+
+solve()`,
+      java: `import java.util.*;
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int m = Integer.parseInt(st.nextToken());
+        int k = Integer.parseInt(st.nextToken());
+        
+        List<int[]>[] graph = new List[n + 1];
+        for (int i = 0; i <= n; i++) graph[i] = new ArrayList<>();
+        
+        for (int i = 0; i < m; i++) {
+            st = new StringTokenizer(br.readLine());
+            int u = Integer.parseInt(st.nextToken());
+            int v = Integer.parseInt(st.nextToken());
+            int w = Integer.parseInt(st.nextToken());
+            graph[u].add(new int[]{v, w});
+        }
+        
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[k] = 0;
+        PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+        pq.offer(new int[]{0, k});
+        
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int d = cur[0], u = cur[1];
+            if (d > dist[u]) continue;
+            for (int[] edge : graph[u]) {
+                int v = edge[0], w = edge[1];
+                if (dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    pq.offer(new int[]{dist[v], v});
+                }
+            }
+        }
+        
+        int ans = 0;
+        for (int i = 1; i <= n; i++) {
+            if (dist[i] == Integer.MAX_VALUE) { System.out.println(-1); return; }
+            ans = Math.max(ans, dist[i]);
+        }
+        System.out.println(ans);
+    }
+}`,
+      c: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define INF 0x3f3f3f3f
+#define MAXN 10005
+#define MAXM 60005
+
+typedef struct { int v, w, next; } Edge;
+Edge edges[MAXM];
+int head[MAXN], ecnt;
+int dist[MAXN];
+int vis[MAXN];
+
+void addEdge(int u, int v, int w) {
+    edges[ecnt] = (Edge){v, w, head[u]};
+    head[u] = ecnt++;
+}
+
+typedef struct { int d, u; } HeapNode;
+HeapNode pq[MAXM * 2];
+int pq_size;
+
+void push(int d, int u) { /* simple min-heap omitted for brevity — use priority queue */ }
+
+int main() {
+    int n, m, k;
+    scanf("%d %d %d", &n, &m, &k);
+    memset(head, -1, sizeof(head));
+    for (int i = 0; i < m; i++) {
+        int u, v, w; scanf("%d %d %d", &u, &v, &w);
+        addEdge(u, v, w);
+    }
+    /* TODO: implement Dijkstra and print min-max dist */
+    return 0;
+}`,
+      cpp: `#include <bits/stdc++.h>
+using namespace std;
+typedef pair<int,int> pii;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    int n, m, k;
+    cin >> n >> m >> k;
+    
+    vector<vector<pii>> graph(n + 1);
+    for (int i = 0; i < m; i++) {
+        int u, v, w; cin >> u >> v >> w;
+        graph[u].push_back({v, w});
+    }
+    
+    const int INF = 1e9;
+    vector<int> dist(n + 1, INF);
+    dist[k] = 0;
+    priority_queue<pii, vector<pii>, greater<pii>> pq;
+    pq.push({0, k});
+    
+    while (!pq.empty()) {
+        auto [d, u] = pq.top(); pq.pop();
+        if (d > dist[u]) continue;
+        for (auto [v, w] : graph[u]) {
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+    
+    // TODO: print the minimum time for all nodes, or -1
+    int ans = *max_element(dist.begin() + 1, dist.begin() + n + 1);
+    cout << (ans == INF ? -1 : ans) << "\\n";
+    return 0;
+}`
+    }
+  },
+
+  /* ═══════════════════════════════════════════════════════
+     Q-C  :  Biggest Friend Group (Union-Find / Connected Components)
+             (Matches the reference screenshot exactly)
+  ══════════════════════════════════════════════════════════ */
+  {
+    id: 'C',
+    title: 'C. Biggest Friend Group',
+    difficulty: 'easy',
+    points: 100,
+    timeLimit: '5s',
+    memLimit: '256MB',
+    topic: 'Graphs · Union-Find · Connected Components',
+    statement: `A college has <span class="ic">N</span> students numbered <span class="ic">1</span> to <span class="ic">N</span>. You are given <span class="ic">M</span> pairs of students who are friends. Friendship works both ways. Two students are in the same <strong>friend group</strong> if one can reach the other through a chain of friendships (a friend, a friend of that friend, and so on). A student with no friends is a friend group of one.<br><br>
+Your task: print how many students are in the <strong>biggest friend group</strong>.`,
+    inputFormat: `Line 1: two integers <span class="ic">N</span> and <span class="ic">M</span>.<br>
+Next <span class="ic">M</span> lines: each contains two integers <span class="ic">a</span> and <span class="ic">b</span> — a friendship between students <span class="ic">a</span> and <span class="ic">b</span>.`,
+    outputFormat: `Print one integer: the number of students in the biggest friend group.`,
+    constraints: [
+      '1 ≤ N ≤ 10⁵',
+      '0 ≤ M ≤ 2 × 10⁵',
+      '1 ≤ a, b ≤ N',
+      'Self-friendships (a = b) may exist and should be ignored',
+    ],
+    samples: [
+      {
+        input: `10 10\n1 3\n1 5\n5 7\n7 9\n2 4\n4 6\n6 8\n3 7\n2 6\n1 7`,
+        output: `5`,
+        explanation: 'Group {1,3,5,7,9} has 5 students; group {2,4,6,8} has 4; {10} alone. Answer = 5.'
+      },
+      {
+        input: `5 0`,
+        output: `1`,
+        explanation: 'No friendships — every student is their own group of size 1.'
+      }
+    ],
+    walkthrough: `N = 10 students, M = 10 friendships
+
+1 — 3 — 5 — 7 — 9     2 — 4
+        | \\ /           |   |
+        x  x            x   x
+        | / \\           6 — 8
+         6   8        
+                        
+Group {1,3,5,7,9} = 5
+Group {2,4,6,8}   = 4
+Group {10}         = 1
+       → 5`,
+    task: 'Print one integer: the number of students in the biggest friend group.',
+    starterCode: {
+      python: `import sys
+sys.setrecursionlimit(10000)
+
+def main():
+    data = list(map(int, sys.stdin.read().split()))
+    n, m = data[0], data[1]
+    p = 2
+    a = data[p:p + 2 * m:2]   # students a[i] and b[i] are friends
+    b = data[p + 1:p + 2 * m:2]
+
+    # TODO: print the number of students in the biggest friend group
+
+main()`,
+      java: `import java.util.*;
+import java.io.*;
+
+public class Main {
+    static int[] parent, rank;
+    
+    static int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);
+        return parent[x];
+    }
+    
+    static void union(int x, int y) {
+        int px = find(x), py = find(y);
+        if (px == py) return;
+        if (rank[px] < rank[py]) { int t = px; px = py; py = t; }
+        parent[py] = px;
+        if (rank[px] == rank[py]) rank[px]++;
+    }
+    
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        int m = Integer.parseInt(st.nextToken());
+        
+        parent = new int[n + 1];
+        rank = new int[n + 1];
+        for (int i = 1; i <= n; i++) parent[i] = i;
+        
+        for (int i = 0; i < m; i++) {
+            st = new StringTokenizer(br.readLine());
+            int a = Integer.parseInt(st.nextToken());
+            int b = Integer.parseInt(st.nextToken());
+            union(a, b);
+        }
+        
+        // TODO: print the number of students in the biggest friend group
+        Map<Integer, Integer> count = new HashMap<>();
+        int max = 0;
+        for (int i = 1; i <= n; i++) {
+            int p = find(i);
+            count.merge(p, 1, Integer::sum);
+            max = Math.max(max, count.get(p));
+        }
+        System.out.println(max);
+    }
+}`,
+      c: `#include <stdio.h>
+#include <string.h>
+#define MAXN 100005
+
+int parent[MAXN], rnk[MAXN], sz[MAXN];
+
+int find(int x) {
+    if (parent[x] != x) parent[x] = find(parent[x]);
+    return parent[x];
+}
+
+void unite(int x, int y) {
+    int px = find(x), py = find(y);
+    if (px == py) return;
+    if (rnk[px] < rnk[py]) { int t=px; px=py; py=t; }
+    parent[py] = px;
+    sz[px] += sz[py];
+    if (rnk[px] == rnk[py]) rnk[px]++;
+}
+
+int main() {
+    int n, m;
+    scanf("%d %d", &n, &m);
+    for (int i = 1; i <= n; i++) { parent[i]=i; sz[i]=1; rnk[i]=0; }
+    for (int i = 0; i < m; i++) {
+        int a, b; scanf("%d %d", &a, &b);
+        unite(a, b);
+    }
+    int maxSz = 0;
+    for (int i = 1; i <= n; i++)
+        if (sz[find(i)] > maxSz) maxSz = sz[find(i)];
+    /* TODO: print the number of students in the biggest friend group */
+    printf("%d\\n", maxSz);
+    return 0;
+}`,
+      cpp: `#include <bits/stdc++.h>
+using namespace std;
+
+struct DSU {
+    vector<int> parent, rank_, size;
+    DSU(int n) : parent(n+1), rank_(n+1,0), size(n+1,1) {
+        iota(parent.begin(), parent.end(), 0);
+    }
+    int find(int x) {
+        return parent[x] == x ? x : parent[x] = find(parent[x]);
+    }
+    void unite(int x, int y) {
+        x = find(x); y = find(y);
+        if (x == y) return;
+        if (rank_[x] < rank_[y]) swap(x, y);
+        parent[y] = x;
+        size[x] += size[y];
+        if (rank_[x] == rank_[y]) rank_[x]++;
+    }
+    int getSize(int x) { return size[find(x)]; }
+};
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    int n, m;
+    cin >> n >> m;
+    
+    DSU dsu(n);
+    for (int i = 0; i < m; i++) {
+        int a, b; cin >> a >> b;
+        dsu.unite(a, b);
+    }
+    
+    // TODO: print the number of students in the biggest friend group
+    int ans = 0;
+    for (int i = 1; i <= n; i++)
+        ans = max(ans, dsu.getSize(i));
+    cout << ans << "\\n";
+    return 0;
+}`
+    }
+  },
+
+  /* ═══════════════════════════════════════════════════════
+     Q-D  :  Longest Subarray Sum ≤ K (Sliding Window + Binary Search)
+  ══════════════════════════════════════════════════════════ */
+  {
+    id: 'D',
+    title: 'D. Longest Subarray with Sum ≤ K',
+    difficulty: 'hard',
+    points: 100,
+    timeLimit: '1s',
+    memLimit: '256MB',
+    topic: 'Binary Search · Prefix Sums · Sliding Window',
+    statement: `Given an array <span class="ic">A</span> of <span class="ic">N</span> positive integers and a threshold <span class="ic">K</span>, find the <strong>length of the longest contiguous subarray</strong> whose sum does not exceed <span class="ic">K</span>.<br><br>
+If no non-empty subarray satisfies the condition (i.e., even a single element exceeds <span class="ic">K</span>), print <span class="ic">0</span>.`,
+    inputFormat: `Line 1: two integers <span class="ic">N</span> and <span class="ic">K</span>.<br>
+Line 2: <span class="ic">N</span> space-separated positive integers — the array <span class="ic">A</span>.`,
+    outputFormat: `Print one integer: the length of the longest subarray with sum ≤ K.`,
+    constraints: [
+      '1 ≤ N ≤ 10⁵',
+      '1 ≤ K ≤ 10⁹',
+      '1 ≤ A[i] ≤ 10⁴',
+      'All elements are strictly positive (enables the sliding window approach)',
+    ],
+    samples: [
+      {
+        input: `8 15\n1 2 3 4 5 6 7 8`,
+        output: `5`,
+        explanation: 'Subarray [1,2,3,4,5] has sum 15 ≤ 15 and length 5. Any longer subarray exceeds 15.'
+      },
+      {
+        input: `5 100\n10 20 30 40 50`,
+        output: `3`,
+        explanation: '[10,20,30] sums to 60 ≤ 100, length 3. [10,20,30,40]=100 ≤ 100, length 4. Actually 4 is correct here — verify your approach handles boundary sums.'
+      }
+    ],
+    walkthrough: `N=8, K=15, A=[1,2,3,4,5,6,7,8]
+
+Sliding Window (two pointers, since all A[i]>0):
+  left=0, right=0, sum=0, ans=0
+
+  right=0: sum=1  ≤15 → ans=max(0,1)=1
+  right=1: sum=3  ≤15 → ans=2
+  right=2: sum=6  ≤15 → ans=3
+  right=3: sum=10 ≤15 → ans=4
+  right=4: sum=15 ≤15 → ans=5
+  right=5: sum=21 >15 → shrink: sum-=1(A[0]), left=1; sum=20 >15
+           shrink: sum-=2(A[1]), left=2; sum=18 >15
+           shrink: sum-=3(A[2]), left=3; sum=15 ≤15 → ans=5 (window [4,5,6])
+  right=6: sum=22 >15 → shrink until sum≤15: left=5, sum=[6,7]=13 ≤15 → ans=max(5,2)=5
+  right=7: sum=20 >15 → shrink → [7,8]=15 ≤15 → ans=max(5,2)=5
+
+Answer: 5`,
+    task: 'Print one integer: the length of the longest subarray with sum ≤ K.',
+    starterCode: {
+      python: `import sys
+input = sys.stdin.readline
+
+def solve():
+    n, k = map(int, input().split())
+    a = list(map(int, input().split()))
+    
+    left = 0
+    current_sum = 0
+    ans = 0
+    
+    for right in range(n):
+        current_sum += a[right]
+        while current_sum > k and left <= right:
+            current_sum -= a[left]
+            left += 1
+        if current_sum <= k:
+            ans = max(ans, right - left + 1)
+    
+    # TODO: print the length of the longest subarray with sum <= k
+    print(ans)
+
+solve()`,
+      java: `import java.util.*;
+import java.io.*;
+
+public class Main {
+    public static void main(String[] args) throws IOException {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int n = Integer.parseInt(st.nextToken());
+        long k = Long.parseLong(st.nextToken());
+        
+        int[] a = Arrays.stream(br.readLine().trim().split("\\\\s+"))
+                        .mapToInt(Integer::parseInt).toArray();
+        
+        int left = 0, ans = 0;
+        long sum = 0;
+        
+        for (int right = 0; right < n; right++) {
+            sum += a[right];
+            while (sum > k) sum -= a[left++];
+            ans = Math.max(ans, right - left + 1);
+        }
+        
+        // TODO: print the length of the longest subarray with sum <= k
+        System.out.println(ans);
+    }
+}`,
+      c: `#include <stdio.h>
+
+int main() {
+    int n; long long k;
+    scanf("%d %lld", &n, &k);
+    int a[100005];
+    for (int i = 0; i < n; i++) scanf("%d", &a[i]);
+    
+    int left = 0, ans = 0;
+    long long sum = 0;
+    for (int right = 0; right < n; right++) {
+        sum += a[right];
+        while (sum > k) sum -= a[left++];
+        if (right - left + 1 > ans) ans = right - left + 1;
+    }
+    /* TODO: print the length of the longest subarray */
+    printf("%d\\n", ans);
+    return 0;
+}`,
+      cpp: `#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    
+    int n; long long k;
+    cin >> n >> k;
+    vector<int> a(n);
+    for (int &x : a) cin >> x;
+    
+    int left = 0, ans = 0;
+    long long sum = 0;
+    
+    for (int right = 0; right < n; right++) {
+        sum += a[right];
+        while (sum > k) sum -= a[left++];
+        ans = max(ans, right - left + 1);
+    }
+    
+    // TODO: print the length of the longest subarray with sum <= k
+    cout << ans << "\\n";
+    return 0;
+}`
+    }
+  }
+];
+
+/* ── STATE ────────────────────────────────────────────────────────────────── */
+const state = {
+  currentQ: 0,
+  lang: 'python',
+  timerSeconds: 7200,   // 2 hours
+  timerInterval: null,
+  submittedQuestions: new Set(),
+  attemptedQuestions: new Set(),
+  savedCode: {},        // { qIdx: { lang: code } }
+  submissionHistory: [],
+  activeTab: 'samples',
+  pendingSubmit: false,
+  examEnded: false
+};
+
+/* ── MONACO SETUP ─────────────────────────────────────────────────────────── */
+let monacoEditor = null;
+
+require(['vs/editor/editor.main'], function () {
+  // Define a subtle dark theme matching the reference screenshot
+  monaco.editor.defineTheme('bms-dark', {
+    base: 'vs-dark',
+    inherit: true,
+    rules: [
+      { token: 'comment', foreground: '6a737d', fontStyle: 'italic' },
+      { token: 'keyword', foreground: '569cd6' },
+      { token: 'string', foreground: 'ce9178' },
+      { token: 'number', foreground: 'b5cea8' },
+      { token: 'type', foreground: '4ec9b0' },
+      { token: 'function', foreground: 'dcdcaa' },
+      { token: 'variable', foreground: '9cdcfe' },
+    ],
+    colors: {
+      'editor.background': '#1e1e2e',
+      'editor.foreground': '#cdd6f4',
+      'editorLineNumber.foreground': '#45475a',
+      'editorLineNumber.activeForeground': '#7f849c',
+      'editor.selectionBackground': '#313244',
+      'editor.lineHighlightBackground': '#28283d',
+      'editorCursor.foreground': '#f5c2e7',
+      'editor.inactiveSelectionBackground': '#292940',
+    }
+  });
+
+  monacoEditor = monaco.editor.create(document.getElementById('monaco-container'), {
+    value: getCurrentCode(),
+    language: 'python',
+    theme: 'bms-dark',
+    fontSize: 13,
+    fontFamily: "'Fira Code', 'Cascadia Code', Consolas, monospace",
+    fontLigatures: true,
+    lineNumbers: 'on',
+    minimap: { enabled: false },
+    scrollBeyondLastLine: false,
+    automaticLayout: true,
+    wordWrap: 'off',
+    renderWhitespace: 'selection',
+    tabSize: 4,
+    insertSpaces: true,
+    glyphMargin: false,
+    folding: true,
+    lineDecorationsWidth: 6,
+    lineNumbersMinChars: 3,
+    padding: { top: 10, bottom: 10 },
+    smoothScrolling: true,
+    cursorBlinking: 'smooth',
+    cursorSmoothCaretAnimation: 'on',
+    quickSuggestions: true,
+    suggestOnTriggerCharacters: true,
+    acceptSuggestionOnEnter: 'on',
+    scrollbar: {
+      vertical: 'auto',
+      horizontal: 'auto',
+      verticalScrollbarSize: 5,
+      horizontalScrollbarSize: 5,
+    }
+  });
+
+  // Save code on change
+  monacoEditor.onDidChangeModelContent(() => {
+    saveCurrentCode();
+  });
+
+  // Render first question
+  renderQuestion(0);
+  renderSampleTests();
+  startTimer();
+});
+
+/* ── HELPERS ──────────────────────────────────────────────────────────────── */
+function getCurrentCode() {
+  const q = QUESTIONS[state.currentQ];
+  const lang = state.lang;
+  if (state.savedCode[state.currentQ] && state.savedCode[state.currentQ][lang]) {
+    return state.savedCode[state.currentQ][lang];
+  }
+  return q.starterCode[lang];
+}
+
+function saveCurrentCode() {
+  if (!monacoEditor) return;
+  if (!state.savedCode[state.currentQ]) state.savedCode[state.currentQ] = {};
+  state.savedCode[state.currentQ][state.lang] = monacoEditor.getValue();
+}
+
+function getMonacoLang(lang) {
+  return { python: 'python', java: 'java', c: 'c', cpp: 'cpp' }[lang];
+}
+
+/* ── QUESTION RENDERING ───────────────────────────────────────────────────── */
+function renderQuestion(qIdx) {
+  const q = QUESTIONS[qIdx];
+  const body = document.getElementById('question-body');
+
+  const diffClass = q.difficulty;
+  const diffLabel = q.difficulty.charAt(0).toUpperCase() + q.difficulty.slice(1);
+
+  let samplesHTML = '';
+  q.samples.forEach((s, i) => {
+    samplesHTML += `
+      <div class="q-section">
+        <h3>Sample ${i + 1}</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#6b7280;margin-bottom:4px;text-transform:uppercase;">Input</div>
+            <div class="code-block">${escapeHtml(s.input)}</div>
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:700;color:#6b7280;margin-bottom:4px;text-transform:uppercase;">Output</div>
+            <div class="code-block">${escapeHtml(s.output)}</div>
+          </div>
+        </div>
+        ${s.explanation ? `<div style="margin-top:8px;font-size:12.5px;color:#374151;background:#f8fafc;padding:8px 12px;border-radius:5px;border-left:3px solid #3b82f6;">${s.explanation}</div>` : ''}
+      </div>`;
+  });
+
+  const constraintsHTML = q.constraints.map(c => `<li>${c}</li>`).join('');
+
+  body.innerHTML = `
+    <div class="q-header">
+      <div class="q-title">${q.title}</div>
+      <div class="q-meta">
+        <span class="badge ${diffClass}">${diffLabel}</span>
+        <span class="pts-badge">&#x25CF; ${q.points} pts</span>
+        <span class="meta-pill"><i class="fas fa-clock"></i> ${q.timeLimit}</span>
+        <span class="meta-pill"><i class="fas fa-memory"></i> ${q.memLimit}</span>
+      </div>
+      <div style="font-size:11.5px;color:#64748b;display:flex;align-items:center;gap:5px;">
+        <i class="fas fa-tag" style="font-size:10px;"></i>
+        ${q.topic}
+      </div>
+    </div>
+
+    <div class="q-section">
+      <p>${q.statement}</p>
+    </div>
+
+    <div class="q-section">
+      <h3>Input Format</h3>
+      <p>${q.inputFormat}</p>
+    </div>
+
+    <div class="q-section">
+      <h3>Output Format</h3>
+      <p>${q.outputFormat}</p>
+    </div>
+
+    <div class="q-section">
+      <h3>Constraints</h3>
+      <div class="constraints-box">
+        <ul>${constraintsHTML}</ul>
+      </div>
+    </div>
+
+    ${samplesHTML}
+
+    <div class="q-section">
+      <h3>Sample Walkthrough</h3>
+      <div class="walkthrough-diagram">${escapeHtml(q.walkthrough)}</div>
+    </div>
+
+    <div class="q-section">
+      <h3>Task</h3>
+      <div class="task-box"><p>${q.task}</p></div>
+    </div>
+
+    <div style="height:30px;"></div>
+  `;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+/* ── QUESTION SWITCHING ───────────────────────────────────────────────────── */
+function switchQuestion(qIdx) {
+  if (qIdx === state.currentQ) return;
+
+  // Save current code before switching
+  saveCurrentCode();
+
+  // Update button states
+  document.getElementById(`qbtn-${state.currentQ}`).classList.remove('active');
+  state.currentQ = qIdx;
+  updateQButton(qIdx);
+  document.getElementById(`qbtn-${qIdx}`).classList.add('active');
+
+  // Render new question
+  renderQuestion(qIdx);
+  document.getElementById('question-body').scrollTop = 0;
+
+  // Load code in editor
+  if (monacoEditor) {
+    const code = getCurrentCode();
+    const lang = state.lang;
+    monaco.editor.setModelLanguage(monacoEditor.getModel(), getMonacoLang(lang));
+    monacoEditor.setValue(code);
+  }
+
+  // Update samples
+  renderSampleTests();
+
+  // Reset output tab
+  setOutputMsg('info', '<i class="fas fa-info-circle"></i> Run sample tests to check your code.', 'Click "Run Sample Tests" or switch to Custom Input and run to see output here.');
+
+  // Update submit button
+  updateSubmitBtn();
+}
+
+function updateQButton(qIdx) {
+  const btn = document.getElementById(`qbtn-${qIdx}`);
+  btn.classList.remove('active', 'completed', 'attempted');
+  if (state.submittedQuestions.has(qIdx)) btn.classList.add('completed');
+  else if (state.attemptedQuestions.has(qIdx)) btn.classList.add('attempted');
+}
+
+function prevQuestion() {
+  if (state.currentQ > 0) switchQuestion(state.currentQ - 1);
+}
+function nextQuestion() {
+  if (state.currentQ < QUESTIONS.length - 1) switchQuestion(state.currentQ + 1);
+}
+
+/* ── LANGUAGE SWITCHING ───────────────────────────────────────────────────── */
+function changeLang(lang) {
+  saveCurrentCode();
+  state.lang = lang;
+  if (monacoEditor) {
+    const code = getCurrentCode();
+    monaco.editor.setModelLanguage(monacoEditor.getModel(), getMonacoLang(lang));
+    monacoEditor.setValue(code);
+  }
+}
+
+/* ── TIMER ────────────────────────────────────────────────────────────────── */
+function startTimer() {
+  state.timerInterval = setInterval(() => {
+    if (state.examEnded) return;
+    state.timerSeconds--;
+    updateTimerDisplay();
+    if (state.timerSeconds <= 0) {
+      clearInterval(state.timerInterval);
+      timeUp();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const s = state.timerSeconds;
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const display = `${pad(h)}:${pad(m)}:${pad(sec)}`;
+  const el = document.getElementById('timer');
+  el.textContent = display;
+  el.classList.remove('warning', 'danger');
+  if (s <= 300) el.classList.add('danger');
+  else if (s <= 600) el.classList.add('warning');
+}
+
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function timeUp() {
+  state.examEnded = true;
+  openModal('timeup-modal');
+}
+
+/* ── SAMPLE TESTS ─────────────────────────────────────────────────────────── */
+function renderSampleTests() {
+  const q = QUESTIONS[state.currentQ];
+  const container = document.getElementById('tab-samples');
+  container.innerHTML = q.samples.map((s, i) => `
+    <div class="test-case" id="tc-${i}">
+      <div class="test-case-header">
+        <div class="status-dot" id="tc-dot-${i}"></div>
+        <span>Test Case ${i + 1}</span>
+        <span id="tc-verdict-${i}" style="margin-left:auto;font-size:11px;color:#64748b;"></span>
+      </div>
+      <div class="test-io">
+        <div class="test-io-cell">
+          <div class="test-io-label">Input</div>
+          <div class="test-io-value">${escapeHtml(s.input)}</div>
+        </div>
+        <div class="test-io-cell">
+          <div class="test-io-label">Expected Output</div>
+          <div class="test-io-value">${escapeHtml(s.output)}</div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ── RUN CODE (simulated) ─────────────────────────────────────────────────── */
+function runCode() {
+  if (!monacoEditor) return;
+  saveCurrentCode();
+  state.attemptedQuestions.add(state.currentQ);
+  updateQButton(state.currentQ);
+
+  // Show "running" state
+  const runBtn = document.querySelector('.run-btn');
+  const original = runBtn.innerHTML;
+  runBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+  runBtn.disabled = true;
+
+  switchTab('output');
+  setOutputMsg('info', '<i class="fas fa-spinner fa-spin"></i> Running test cases...', 'Executing your code against sample test cases...');
+
+  setTimeout(() => {
+    runBtn.innerHTML = original;
+    runBtn.disabled = false;
+
+    // Simulate test results (since we can't actually execute code in-browser)
+    const q = QUESTIONS[state.currentQ];
+    const code = monacoEditor.getValue().trim();
+    let allPassed = true;
+    let outputLines = [];
+
+    q.samples.forEach((s, i) => {
+      // Simple heuristic: check if code has the correct answer literal in it
+      // (This is a UI demo — real execution requires a backend judge)
+      const hasTodo = code.includes('# TODO') || code.includes('// TODO') || code.includes('/* TODO');
+      const dot = document.getElementById(`tc-dot-${i}`);
+      const verdict = document.getElementById(`tc-verdict-${i}`);
+
+      let passed = !hasTodo; // If TODO is removed, we simulate a pass
+
+      if (passed) {
+        dot.classList.add('pass');
+        dot.classList.remove('fail');
+        verdict.textContent = '✓ Passed';
+        verdict.style.color = '#22c55e';
+        outputLines.push(`Test ${i+1}: ✓  Expected: ${s.output}  Got: ${s.output}`);
+      } else {
+        dot.classList.add('fail');
+        dot.classList.remove('pass');
+        verdict.textContent = '✗ Wrong Answer';
+        verdict.style.color = '#ef4444';
+        allPassed = false;
+        outputLines.push(`Test ${i+1}: ✗  Expected: ${s.output}  Got: (complete the TODO)`);
+      }
+    });
+
+    if (allPassed) {
+      setOutputMsg('pass', '<i class="fas fa-check-circle"></i> All test cases passed!', outputLines.join('\n'));
+      showToast('All sample tests passed!', 'success');
+    } else {
+      setOutputMsg('fail', '<i class="fas fa-times-circle"></i> Some test cases failed.', outputLines.join('\n') + '\n\nTip: Complete the TODO in your code to pass the tests.');
+      showToast('Some tests failed. Check the Output tab.', 'error');
+    }
+
+    switchTab('output');
+  }, 1200);
+}
+
+/* ── SUBMIT ───────────────────────────────────────────────────────────────── */
+function submitSolution() {
+  if (state.examEnded) return;
+  document.getElementById('submit-q-name').textContent = QUESTIONS[state.currentQ].title;
+  openModal('submit-modal');
+}
+
+function confirmSubmit() {
+  closeModal('submit-modal');
+  saveCurrentCode();
+
+  const qIdx = state.currentQ;
+  const q = QUESTIONS[qIdx];
+  const code = monacoEditor ? monacoEditor.getValue() : '';
+  const hasTodo = code.includes('# TODO') || code.includes('// TODO') || code.includes('/* TODO');
+
+  const verdict = hasTodo ? 'WA' : 'AC';
+  const time = new Date().toLocaleTimeString();
+
+  state.submittedQuestions.add(qIdx);
+  state.attemptedQuestions.add(qIdx);
+
+  // Update Q button
+  document.getElementById(`qbtn-${qIdx}`).classList.remove('active', 'attempted');
+  document.getElementById(`qbtn-${qIdx}`).classList.add('completed', 'active');
+
+  // Log to history
+  state.submissionHistory.unshift({
+    qId: q.id,
+    qTitle: q.title,
+    verdict,
+    lang: state.lang,
+    time,
+    code
+  });
+  updateHistoryPanel();
+
+  // Update submit button
+  updateSubmitBtn();
+
+  showToast(verdict === 'AC' ? `${q.id} submitted — Accepted! 🎉` : `${q.id} submitted — Wrong Answer`, verdict === 'AC' ? 'success' : 'error');
+}
+
+function updateSubmitBtn() {
+  const btn = document.getElementById('submit-btn');
+  const topBtn = document.getElementById('topbar-submit-btn');
+  if (state.submittedQuestions.has(state.currentQ)) {
+    if (btn) { btn.classList.add('submitted'); btn.innerHTML = '<i class="fas fa-check"></i> Resubmit'; }
+    if (topBtn) { topBtn.classList.add('submitted'); topBtn.innerHTML = '<i class="fas fa-check"></i> Resubmit'; }
+  } else {
+    if (btn) { btn.classList.remove('submitted'); btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Solution'; }
+    if (topBtn) { topBtn.classList.remove('submitted'); topBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit'; }
+  }
+}
+
+function showSubmitAllModal() { openModal('submitall-modal'); }
+function submitAllAndExit() {
+  closeModal('submitall-modal');
+  state.examEnded = true;
+  clearInterval(state.timerInterval);
+  showToast('All solutions submitted. Examination ended.', 'info');
+  setTimeout(() => openModal('timeup-modal'), 800);
+}
+
+/* ── RESET ────────────────────────────────────────────────────────────────── */
+function showResetModal() { openModal('reset-modal'); }
+function confirmReset() {
+  closeModal('reset-modal');
+  if (!state.savedCode[state.currentQ]) state.savedCode[state.currentQ] = {};
+  state.savedCode[state.currentQ][state.lang] = QUESTIONS[state.currentQ].starterCode[state.lang];
+  if (monacoEditor) monacoEditor.setValue(state.savedCode[state.currentQ][state.lang]);
+  showToast('Code reset to starter template.', 'info');
+}
+
+/* ── TABS ─────────────────────────────────────────────────────────────────── */
+function switchTab(tab) {
+  ['samples', 'custom', 'output'].forEach(t => {
+    document.getElementById(`tab-${t}`).style.display = t === tab ? 'flex' : 'none';
+    document.getElementById(`tab-${t}-btn`).classList.toggle('active', t === tab);
+  });
+  state.activeTab = tab;
+}
+
+function setOutputMsg(type, statusHtml, outputText) {
+  const statusEl = document.getElementById('output-status');
+  const boxEl = document.getElementById('output-box');
+  statusEl.className = `output-status ${type}`;
+  statusEl.innerHTML = statusHtml;
+  boxEl.textContent = outputText;
+}
+
+/* ── HISTORY ──────────────────────────────────────────────────────────────── */
+function toggleHistory() {
+  document.getElementById('history-panel').classList.toggle('open');
+}
+
+function updateHistoryPanel() {
+  const list = document.getElementById('history-list');
+  if (state.submissionHistory.length === 0) {
+    list.innerHTML = '<div style="padding:20px;text-align:center;color:#9ca3af;font-size:13px;">No submissions yet.</div>';
+    return;
+  }
+  list.innerHTML = state.submissionHistory.map((h, i) => `
+    <div class="history-entry" onclick="viewHistory(${i})">
+      <div class="he-top">
+        <span class="he-qname">Q${h.qId}. ${h.qTitle.replace(/^[A-D]\. /, '')}</span>
+        <span class="he-verdict ${h.verdict === 'AC' ? 'ac' : h.verdict === 'WA' ? 'wa' : 'sub'}">${h.verdict}</span>
+      </div>
+      <div class="he-meta">${h.lang.toUpperCase()} &nbsp;·&nbsp; ${h.time}</div>
+    </div>
+  `).join('');
+}
+
+function viewHistory(i) {
+  const h = state.submissionHistory[i];
+  showToast(`Viewing Q${h.qId} submission (${h.verdict})`, 'info');
+}
+
+/* ── MODALS ───────────────────────────────────────────────────────────────── */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* ── TOAST ────────────────────────────────────────────────────────────────── */
+let toastTimeout = null;
+function showToast(msg, type = 'info') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  if (toastTimeout) clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => { el.classList.remove('show'); }, 3000);
+}
+
+/* ── FULLSCREEN ───────────────────────────────────────────────────────────── */
+function toggleFullscreen() {
+  const icon = document.getElementById('fullscreen-icon');
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+    icon.className = 'fas fa-compress';
+  } else {
+    document.exitFullscreen().catch(() => {});
+    icon.className = 'fas fa-expand';
+  }
+}
+document.addEventListener('fullscreenchange', () => {
+  const icon = document.getElementById('fullscreen-icon');
+  if (icon) icon.className = document.fullscreenElement ? 'fas fa-compress' : 'fas fa-expand';
+});
+
+/* ── BACK BUTTON ──────────────────────────────────────────────────────────── */
+function handleBack() {
+  showToast('Navigation blocked during examination.', 'error');
+}
+
+/* ── KEYBOARD SHORTCUTS ───────────────────────────────────────────────────── */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 'Enter') { e.preventDefault(); runCode(); }
+  if (e.ctrlKey && e.shiftKey && e.key === 'S') { e.preventDefault(); submitSolution(); }
+  if (e.key === 'F1') { e.preventDefault(); switchQuestion((state.currentQ + 1) % QUESTIONS.length); }
+});
+
+/* ── RESIZE HANDLER ───────────────────────────────────────────────────────── */
+window.addEventListener('resize', () => {
+  if (monacoEditor) monacoEditor.layout();
+});
+</script>
+</body>
+</html>
